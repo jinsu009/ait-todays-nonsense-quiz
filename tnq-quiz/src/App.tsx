@@ -3,15 +3,21 @@ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { mockQuiz } from './quiz/mockQuiz'
 import { remainingSubmissionChances } from './quiz/mockSubmissions'
+import type { QuizSubmission } from './quiz/mockSubmissions'
 import { SubmissionScreen } from './quiz/SubmissionScreen'
+import { SubmissionHistoryScreen } from './quiz/SubmissionHistoryScreen'
+import { AdminQuizScreen } from './quiz/AdminQuizScreen'
 import './App.css'
 
 export default function App() {
   const query = new URLSearchParams(location.search)
   const testing = import.meta.env.DEV && query.get('quiz-test') === '1'
   const previewFullPouch = import.meta.env.DEV && query.get('pouch-preview') === 'full'
+  const localAdminPreview = import.meta.env.DEV && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
   const [now, setNow] = useState(() => new Date())
-  const [submitting, setSubmitting] = useState(false)
+  const [submissionPage, setSubmissionPage] = useState<'new' | 'history' | null>(null)
+  const [editing, setEditing] = useState<(QuizSubmission & { index: number }) | null>(null)
+  const [adminOpen, setAdminOpen] = useState(false)
   const [testDay, setTestDay] = useState(() => {
     let day = 0
     while (testing && mockQuiz.view(new Date(Date.UTC(2026, 10, 21 + day, 0)), true).checked) day += 1
@@ -33,10 +39,23 @@ export default function App() {
 
   const quiz = mockQuiz.view(quizClock, testing)
   const availableChances = remainingSubmissionChances(quiz.correctCount, testing)
-  if (submitting) {
+  if (localAdminPreview && adminOpen) {
     return (
       <main className="quiz">
-        <SubmissionScreen correctCount={quiz.correctCount} testing={testing} onBack={() => setSubmitting(false)} />
+        <AdminQuizScreen testing={testing} onBack={() => setAdminOpen(false)} />
+      </main>
+    )
+  }
+
+  if (submissionPage || editing) {
+    const onBack = () => setSubmissionPage(null)
+    return (
+      <main className="quiz">
+        {editing ? (
+          <SubmissionScreen correctCount={quiz.correctCount} testing={testing} editing={editing} onBack={() => setEditing(null)} />
+        ) : submissionPage === 'new'
+          ? <SubmissionScreen correctCount={quiz.correctCount} testing={testing} onBack={onBack} />
+          : <SubmissionHistoryScreen testing={testing} onBack={onBack} onEdit={setEditing} />}
       </main>
     )
   }
@@ -48,14 +67,22 @@ export default function App() {
           <h1>오늘의 넌센스 퀴즈</h1>
           <p>매일 오전 6시에 새 문제가 나와요.</p>
         </div>
-        <FortunePouch correctCount={previewFullPouch ? 3 : quiz.correctCount} />
+        <div className="quiz-header-actions">
+          {localAdminPreview && (
+            <button type="button" className="admin-flower" aria-label="관리자 화면" onClick={() => setAdminOpen(true)}>
+              <span aria-hidden="true">✿</span>
+            </button>
+          )}
+          <FortunePouch correctCount={previewFullPouch ? 3 : quiz.correctCount} />
+        </div>
       </header>
       <QuizScreen
       key={quiz.date}
       quiz={quiz}
       testing={testing}
       availableChances={availableChances}
-      onOpenSubmission={() => setSubmitting(true)}
+      onOpenSubmission={() => setSubmissionPage('new')}
+      onOpenHistory={() => setSubmissionPage('history')}
       refresh={() => setNow(new Date())}
       update={(action, answer) => {
         const message = mockQuiz.update(action, quiz.date, answer, testing ? testDate : undefined)
@@ -87,6 +114,7 @@ function QuizScreen({
   testing,
   availableChances,
   onOpenSubmission,
+  onOpenHistory,
   refresh,
   update,
   testControls,
@@ -95,6 +123,7 @@ function QuizScreen({
   testing: boolean
   availableChances: number
   onOpenSubmission: () => void
+  onOpenHistory: () => void
   refresh: () => void
   update: (action: 'submit' | 'hint' | 'check', answer?: string) => string
   testControls: React.ReactNode
@@ -163,11 +192,12 @@ function QuizScreen({
           )}
         </section>
       )}
-      {availableChances > 0 && (
-        <div className="quiz-submission-link">
+      <div className="quiz-submission-link">
+        {availableChances > 0 && (
           <Button type="button" variant="weak" onClick={onOpenSubmission}>문제등록하러가기</Button>
-        </div>
-      )}
+        )}
+        <Button type="button" variant="weak" onClick={onOpenHistory}>등록문제 내역</Button>
+      </div>
       <p className="feedback" role="status">{message}</p>
     </>
   )

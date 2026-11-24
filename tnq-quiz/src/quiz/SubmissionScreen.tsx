@@ -3,15 +3,18 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { NoticeModal } from "../components/NoticeModal";
 import { saveSubmission } from "./mockSubmissions";
+import type { QuizSubmission } from "./mockSubmissions";
 
 export function SubmissionScreen({
   correctCount,
   testing,
   onBack,
+  editing,
 }: {
   correctCount: number;
   testing: boolean;
   onBack: () => void;
+  editing?: QuizSubmission & { index: number };
 }) {
   const [message, setMessage] = useState("");
   const [saved, setSaved] = useState(false);
@@ -29,6 +32,7 @@ export function SubmissionScreen({
       },
       correctCount,
       testing,
+      editing?.index,
     );
 
     if (error) {
@@ -46,7 +50,7 @@ export function SubmissionScreen({
           <span>뒤로가기</span>
         </button>
       </div>
-      <h1>문제 등록</h1>
+      <h1>{editing ? "문제 수정" : "문제 등록"}</h1>
       <form onSubmit={submit}>
         <label htmlFor="submission-question">
           문제 <span className="required-mark" aria-hidden="true">*</span>
@@ -54,17 +58,18 @@ export function SubmissionScreen({
         <input
           id="submission-question"
           name="question"
+          defaultValue={editing?.question}
           required
           maxLength={200}
         />
         <label htmlFor="submission-answer">
           답변 <span className="required-mark" aria-hidden="true">*</span>
         </label>
-        <input id="submission-answer" name="answer" required maxLength={80} />
+        <input id="submission-answer" name="answer" defaultValue={editing?.answer} required maxLength={80} />
         <label htmlFor="submission-hint1">힌트 1</label>
-        <input id="submission-hint1" name="hint1" maxLength={200} />
+        <input id="submission-hint1" name="hint1" defaultValue={editing?.hints[0]} maxLength={200} />
         <label htmlFor="submission-hint2">힌트 2</label>
-        <input id="submission-hint2" name="hint2" maxLength={200} />
+        <input id="submission-hint2" name="hint2" defaultValue={editing?.hints[1]} maxLength={200} />
         <Button type="submit">저장</Button>
         {message && <p role="alert">{message}</p>}
       </form>
