@@ -61,7 +61,7 @@ export default function App() {
   }
 
   return (
-    <main className="quiz">
+    <main className="quiz quiz-home">
       <header className="quiz-header">
         <div>
           <h1>오늘의 넌센스 퀴즈</h1>
@@ -104,7 +104,7 @@ export default function App() {
         </div>
       )}
       />
-      {testing && <p role="status">{testFeedback}</p>}
+      {testing && <p className="feedback" role="status">{testFeedback}</p>}
     </main>
   )
 }
@@ -159,7 +159,7 @@ function QuizScreen({
       {answering ? (
         <>
           <section aria-label="힌트" className="hints">
-            <Button type="button" variant="weak" disabled={quiz.hints.length >= quiz.hintLimit} onClick={() => act('hint')}>
+            <Button type="button" size="small" className="hint-button" disabled={quiz.hints.length >= quiz.hintLimit} onClick={() => act('hint')}>
               힌트 확인 ({quiz.hints.length}/{quiz.hintLimit})
             </Button>
             <div aria-live="polite">
@@ -188,7 +188,7 @@ function QuizScreen({
               </dl>
             </div>
           ) : (
-            <Button type="button" onClick={() => act('check')}>정답 확인</Button>
+            <Button type="button" size="small" onClick={() => act('check')}>정답 확인</Button>
           )}
         </section>
       )}

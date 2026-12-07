@@ -19,6 +19,14 @@
 }
 .quiz .state { margin: 0; font-size: 14px; font-weight: 700; }
 .quiz form, .quiz .hints, .quiz .result { margin-top: 24px; }
+.quiz .hints,
+.quiz .result {
+  padding: 16px;
+  border-radius: 16px;
+  background-color: #e8f3ff;
+}
+.quiz .hints .hint-button { margin-bottom: 10px; }
+.quiz .hints ol { margin-block: 0; }
 .quiz form { display: grid; gap: 10px; }
 .quiz label { font-weight: 700; }
 .quiz input {
@@ -44,6 +52,34 @@
   gap: 8px;
   margin-top: 12px;
 }
+
+.quiz-home {
+  padding-block: 16px max(12px, env(safe-area-inset-bottom));
+}
+
+.quiz-home .question,
+.quiz-home .notice {
+  margin-top: 12px;
+  padding: 14px 16px;
+}
+
+.quiz-home form,
+.quiz-home .hints,
+.quiz-home .result,
+.quiz-home .quiz-test-controls {
+  margin-top: 12px;
+}
+
+.quiz-home form { gap: 6px; }
+.quiz-home input { min-height: 44px; }
+.quiz-home .hints,
+.quiz-home .result { padding: 10px 12px; }
+.quiz-home .result h2 { margin-top: 0; }
+.quiz-home .result dl { margin-bottom: 0; }
+.quiz-home .hints .hint-button:has(+ div:empty) { margin-bottom: 0; }
+.quiz-home .quiz-submission-link { margin-top: 8px; gap: 6px; }
+.quiz-home .feedback { margin-top: 8px; }
+.quiz-home .feedback:empty { margin: 0; }
 
 .submission-history { list-style: none; margin: 20px 0 0; padding: 0; }
 .submission-history li { border-bottom: 1px solid #e5e8eb; }
