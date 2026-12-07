@@ -218,7 +218,7 @@ dialog.submission-details { inset: 0; margin: auto; max-height: 80dvh; overflow-
   content: '';
 }
 
-.fortune-pouch[data-steps="3"]::before { background: var(--pouch-light); }
+.fortune-pouch[data-full="true"]::before { background: var(--pouch-light); }
 
 .fortune-pouch__body {
   position: absolute;

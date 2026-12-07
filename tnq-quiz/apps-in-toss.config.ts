@@ -1,7 +1,7 @@
-import { defineConfig } from '@apps-in-toss/web-framework/config';
+import { defineConfig } from "@apps-in-toss/web-framework/config";
 
 export default defineConfig({
-  appName: 'tnq-quiz',
+  appName: "todaylangquiz",
   permissions: [],
-  webBundleDir: 'dist',
+  webBundleDir: "dist",
 });

@@ -1,5 +1,7 @@
 import pg from 'pg'
 
+const CORRECT_ANSWERS_PER_SUBMISSION = 5
+
 export function createQuizRepository(connectionString) {
   const pool = new pg.Pool({ connectionString, connectionTimeoutMillis: 5000 })
 
@@ -76,7 +78,7 @@ export function createQuizRepository(connectionString) {
           checked: attempt.checked_at !== null,
           correct: attempt.is_correct,
           answer: action === 'check' ? quiz.answer : undefined,
-          earnedSubmissionChances: Math.floor(stats.correctCount / 3),
+          earnedSubmissionChances: Math.floor(stats.correctCount / CORRECT_ANSWERS_PER_SUBMISSION),
         }
       } catch (error) {
         await client.query('rollback')

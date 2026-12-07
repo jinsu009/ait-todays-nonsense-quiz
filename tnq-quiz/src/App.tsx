@@ -2,7 +2,7 @@ import { Button } from '@toss/tds-mobile'
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { mockQuiz } from './quiz/mockQuiz'
-import { remainingSubmissionChances } from './quiz/mockSubmissions'
+import { CORRECT_ANSWERS_PER_SUBMISSION, remainingSubmissionChances } from './quiz/mockSubmissions'
 import type { QuizSubmission } from './quiz/mockSubmissions'
 import { SubmissionScreen } from './quiz/SubmissionScreen'
 import { SubmissionHistoryScreen } from './quiz/SubmissionHistoryScreen'
@@ -73,7 +73,7 @@ export default function App() {
               <span aria-hidden="true">✿</span>
             </button>
           )}
-          <FortunePouch correctCount={previewFullPouch ? 3 : quiz.correctCount} />
+          <FortunePouch correctCount={previewFullPouch ? CORRECT_ANSWERS_PER_SUBMISSION : quiz.correctCount} />
         </div>
       </header>
       <QuizScreen
@@ -205,21 +205,22 @@ function QuizScreen({
 
 function FortunePouch({ correctCount }: { correctCount: number }) {
   const [open, setOpen] = useState(false)
-  const filledSteps = correctCount === 0 ? 0 : ((correctCount - 1) % 3) + 1
+  const goal = CORRECT_ANSWERS_PER_SUBMISSION
+  const filledSteps = correctCount === 0 ? 0 : ((correctCount - 1) % goal) + 1
 
   return (
     <div className="fortune-progress">
       <button type="button" className="fortune-toggle" aria-label="복주머니" aria-expanded={open} aria-controls="fortune-count" onClick={() => setOpen(!open)}>
-        <span className="fortune-pouch" data-steps={filledSteps} aria-hidden="true">
+        <span className="fortune-pouch" data-full={filledSteps === goal} aria-hidden="true">
           <span className="fortune-pouch__body">
-            <span className="fortune-pouch__unfilled" style={{ height: `${(3 - filledSteps) / 3 * 100}%` }} />
+            <span className="fortune-pouch__unfilled" style={{ height: `${(goal - filledSteps) / goal * 100}%` }} />
           </span>
           <span className="fortune-pouch__tie" />
         </span>
       </button>
       <div id="fortune-count" className="fortune-count" hidden={!open} aria-live="polite">
-        누적 정답 횟수 : {filledSteps}/3
-        {correctCount > 3 && <span>총 {correctCount}회</span>}
+        누적 정답 횟수 : {filledSteps}/{goal}
+        {correctCount > goal && <span>총 {correctCount}회</span>}
       </div>
     </div>
   )

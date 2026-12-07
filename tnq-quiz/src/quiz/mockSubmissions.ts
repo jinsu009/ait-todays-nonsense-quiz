@@ -1,3 +1,5 @@
+export const CORRECT_ANSWERS_PER_SUBMISSION = 5
+
 type QuizDraft = {
   question: string
   answer: string
@@ -91,7 +93,7 @@ export function reviewSubmission(index: number, status: 'approved' | 'rejected',
 
 export function remainingSubmissionChances(correctCount: number, testing: boolean) {
   try {
-    return Math.max(0, Math.floor(correctCount / 3) - readSubmissions(testing).length)
+    return Math.max(0, Math.floor(correctCount / CORRECT_ANSWERS_PER_SUBMISSION) - readSubmissions(testing).length)
   } catch {
     return 0
   }
@@ -124,7 +126,7 @@ export function saveSubmission(draft: QuizDraft, correctCount: number, testing: 
     if (editIndex !== undefined) {
       if (submissions[editIndex]?.status !== 'rejected') return '거절된 문제만 수정할 수 있어요.'
       submissions[editIndex] = updated
-    } else if (submissions.length >= Math.floor(correctCount / 3)) {
+    } else if (submissions.length >= Math.floor(correctCount / CORRECT_ANSWERS_PER_SUBMISSION)) {
       return '사용할 수 있는 문제 등록 기회가 없어요.'
     } else {
       submissions.push(updated)
